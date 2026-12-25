@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -58,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,7 +75,8 @@ import com.example.ui.components.KannadaWithSubscript
 import com.example.ui.components.PopActionButton
 import com.example.ui.components.PosterCard
 import com.example.ui.components.PosterStampBadge
-import com.example.ui.theme.BricolageGrotesqueFamily
+import com.example.ui.theme.BennePopRed
+import com.example.ui.theme.BalooFamily
 import com.example.ui.theme.PopPosterButter
 import com.example.ui.theme.PopPosterCyan
 import com.example.ui.theme.PopPosterInk
@@ -81,7 +85,12 @@ import com.example.ui.theme.PopPosterMint
 import com.example.ui.theme.PopPosterPaper
 import com.example.ui.theme.PopPosterPeach
 import com.example.ui.theme.PopPosterPink
-import com.example.ui.theme.SpaceGroteskFamily
+import com.example.ui.theme.NunitoSansFamily
+import com.example.ui.LocalFloatingNavInset
+import com.example.ui.LocalFloatingHeaderInset
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +103,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val completedLessons by progressManager.completedLessons.collectAsState()
+    val xpPoints by progressManager.xp.collectAsState()
+    val streakNow by progressManager.streakDays.collectAsState()
     val speakingText by ttsHelper.currentlySpeakingText.collectAsState()
     val playbackSpeed by progressManager.playbackSpeed.collectAsState()
 
@@ -102,22 +113,103 @@ fun HomeScreen(
 
     val nextMilestone = SaralaKannadaData.milestones.firstOrNull { it.id !in completedLessons }
 
+    // Kit card skins: cream, yellow and red (see PosterCard)
     val chapterPosterColors = listOf(
         PopPosterPaper,
-        PopPosterCyan,
-        PopPosterMint,
         PopPosterButter,
-        PopPosterPeach,
-        PopPosterLavender
+        BennePopRed
     )
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 14.dp + LocalFloatingHeaderInset.current, end = 16.dp, bottom = 14.dp + LocalFloatingNavInset.current),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Level card: XP-driven level, a playful title and progress to the next level
+        item {
+            LevelCard(xp = xpPoints)
+        }
+
+        // Badges: unlocked from existing progress (lessons, streak, XP)
+        item {
+            BadgeRow(
+                lessonsDone = completedLessons.size,
+                totalLessons = SaralaKannadaData.milestones.size,
+                streakDays = streakNow,
+                xp = xpPoints
+            )
+        }
+
+        // Continue Lesson: next unfinished chapter, one tap back into its study sheet
+        nextMilestone?.let { next ->
+            item {
+                PosterCard(
+                    containerColor = PopPosterCyan,
+                    contentColor = PopPosterInk,
+                    cornerRadius = 20.dp,
+                    shadowOffset = 5.dp,
+                    sticker = com.example.R.drawable.pop_star_reward,
+                    stickerSize = 60.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("home_continue_card")
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        PosterStampBadge(
+                            text = "CONTINUE LESSON",
+                            containerColor = PopPosterPaper,
+                            contentColor = PopPosterInk
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = next.titleEnglish,
+                            fontFamily = BalooFamily,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = PopPosterInk
+                        )
+                        KannadaWithSubscript(
+                            kannadaText = next.titleKannada,
+                            transliteration = next.titleTransliteration,
+                            kannadaFontSize = 18.sp,
+                            kannadaLineHeight = 28.sp,
+                            kannadaColor = PopPosterInk,
+                            subscriptColor = PopPosterInk.copy(alpha = 0.75f),
+                            subscriptStyle = MaterialTheme.typography.labelMedium
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val totalChapters = SaralaKannadaData.milestones.size.coerceAtLeast(1)
+                        Text(
+                            text = "Lesson ${SaralaKannadaData.milestones.indexOf(next) + 1} of $totalChapters",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = PopPosterInk
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = { completedLessons.size.toFloat() / totalChapters },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp)
+                                .testTag("home_continue_progress"),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = PopPosterPaper,
+                            strokeCap = StrokeCap.Round
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        PopActionButton(
+                            text = "Continue",
+                            icon = Icons.Default.PlayArrow,
+                            onClick = { activeLessonForStudy = next },
+                            modifier = Modifier.testTag("home_continue_button")
+                        )
+                    }
+                }
+            }
+        }
+
         // Neo-Pop Hero Poster Card
         item {
             PosterCard(
@@ -129,7 +221,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .testTag("home_hero_card")
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -161,8 +253,8 @@ fun HomeScreen(
                                 kannadaFontSize = 24.sp,
                                 kannadaLineHeight = 31.sp,
                                 kannadaColor = PopPosterInk,
-                                subscriptColor = MaterialTheme.colorScheme.primary,
-                                subscriptStyle = MaterialTheme.typography.titleSmall
+                                subscriptColor = PopPosterInk.copy(alpha = 0.75f),
+                                subscriptStyle = MaterialTheme.typography.labelLarge
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
@@ -183,7 +275,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.width(12.dp))
 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            ButterMascot(size = 76.dp)
+                            ButterMascot(size = 76.dp, pose = com.example.R.drawable.benne_mascot_hello)
                             Spacer(modifier = Modifier.height(6.dp))
                             AudioSpeakButton(
                                 textToSpeak = "ಕನ್ನಡ ಎನೆ ಕುಣಿದಾಡುವುದೆನ್ನೆದೆ, ಕನ್ನಡ ಎನೆ ಕಿವಿ ನಿಮಿರುವುದು!",
@@ -200,53 +292,6 @@ fun HomeScreen(
             }
         }
 
-        // Continue Lesson: next unfinished chapter, one tap back into its study sheet
-        nextMilestone?.let { next ->
-            item {
-                PosterCard(
-                    containerColor = PopPosterCyan,
-                    contentColor = PopPosterInk,
-                    cornerRadius = 20.dp,
-                    shadowOffset = 5.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("home_continue_card")
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        PosterStampBadge(
-                            text = "CONTINUE LESSON",
-                            containerColor = PopPosterPaper,
-                            contentColor = PopPosterInk
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = next.titleEnglish,
-                            fontFamily = BricolageGrotesqueFamily,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = PopPosterInk
-                        )
-                        KannadaWithSubscript(
-                            kannadaText = next.titleKannada,
-                            transliteration = next.titleTransliteration,
-                            kannadaFontSize = 15.sp,
-                            kannadaLineHeight = 21.sp,
-                            kannadaColor = PopPosterInk,
-                            subscriptColor = PopPosterInk,
-                            subscriptStyle = MaterialTheme.typography.labelSmall
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        PopActionButton(
-                            text = "Continue",
-                            icon = Icons.Default.PlayArrow,
-                            onClick = { activeLessonForStudy = next },
-                            modifier = Modifier.testTag("home_continue_button")
-                        )
-                    }
-                }
-            }
-        }
-
         // Quick Learning Poster Tiles
         item {
             Row(
@@ -256,7 +301,7 @@ fun HomeScreen(
             ) {
                 Text(
                     text = "EXPLORE MODULES",
-                    fontFamily = BricolageGrotesqueFamily,
+                    fontFamily = BalooFamily,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.4.sp,
@@ -274,33 +319,38 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 PopQuickModuleCard(
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
+                    iconRes = com.example.R.drawable.pop_icon_book,
                     title = "Alphabet",
                     subtitle = "Letters & sounds",
                     tagKey = "script",
-                    cardColor = PopPosterCyan,
+                    cardColor = PopPosterButter,
                     onClick = onNavigateToVarnamale,
                     modifier = Modifier.weight(1f)
                 )
                 PopQuickModuleCard(
-                    icon = Icons.Default.ChatBubbleOutline,
+                    iconRes = com.example.R.drawable.pop_icon_speech,
                     title = "Dialogues",
                     subtitle = "Real-life talk",
                     tagKey = "dialogue",
-                    cardColor = PopPosterPink,
+                    cardColor = PopPosterPaper,
                     onClick = onNavigateToConversations,
                     modifier = Modifier.weight(1f)
                 )
                 PopQuickModuleCard(
-                    icon = Icons.Default.Psychology,
+                    iconRes = com.example.R.drawable.pop_icon_trophy,
                     title = "Practice",
                     subtitle = "Cards & quiz",
                     tagKey = "practice",
-                    cardColor = PopPosterMint,
+                    cardColor = BennePopRed,
                     onClick = onNavigateToPractice,
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+
+        // Explore Karnataka: the Benne sticker pack in a sideways strip
+        item {
+            KarnatakaStickerStrip()
         }
 
         // Flashcard Deck Poster Spotlight Card
@@ -346,7 +396,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "Vocabulary Flashcards",
-                            fontFamily = BricolageGrotesqueFamily,
+                            fontFamily = BalooFamily,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = PopPosterInk
@@ -408,7 +458,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = "GUIDED ROADMAP",
-                            fontFamily = BricolageGrotesqueFamily,
+                            fontFamily = BalooFamily,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = PopPosterInk
@@ -481,7 +531,7 @@ fun HomeScreen(
 
 @Composable
 private fun PopQuickModuleCard(
-    icon: ImageVector,
+    @DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
     tagKey: String,
@@ -503,23 +553,15 @@ private fun PopQuickModuleCard(
                 .padding(12.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = PopPosterPaper,
-                contentColor = PopPosterInk,
-                border = BorderStroke(1.5.dp, PopPosterInk),
-                modifier = Modifier.size(34.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    modifier = Modifier.padding(6.dp)
-                )
-            }
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = title,
+                modifier = Modifier.size(44.dp)
+            )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = title,
-                fontFamily = BricolageGrotesqueFamily,
+                fontFamily = BalooFamily,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = PopPosterInk,
@@ -584,7 +626,7 @@ private fun PopMilestoneCard(
                         } else {
                             Text(
                                 text = "0${milestone.levelNumber}",
-                                fontFamily = BricolageGrotesqueFamily,
+                                fontFamily = BalooFamily,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -609,7 +651,7 @@ private fun PopMilestoneCard(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = milestone.titleEnglish,
-                    fontFamily = BricolageGrotesqueFamily,
+                    fontFamily = BalooFamily,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = PopPosterInk
@@ -678,7 +720,7 @@ private fun PopLessonStudyContent(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = milestone.titleEnglish,
-                    fontFamily = BricolageGrotesqueFamily,
+                    fontFamily = BalooFamily,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = PopPosterInk
@@ -787,7 +829,7 @@ private fun PopLessonStudyContent(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Listen to pronunciation",
-                        fontFamily = SpaceGroteskFamily,
+                        fontFamily = NunitoSansFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         color = PopPosterInk
@@ -861,5 +903,136 @@ private fun PopLessonStudyContent(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+    }
+}
+
+/** Level from XP (100 XP per level) with a playful title. */
+@Composable
+private fun LevelCard(xp: Int) {
+    val level = xp / 100 + 1
+    val titles = listOf("Tender Learner", "Filter Coffee Fan", "Auto Negotiator", "Darshini Regular", "Bengaluru Local")
+    val title = titles[minOf(level - 1, titles.lastIndex)]
+    val into = xp % 100
+    PosterCard(
+        containerColor = PopPosterPaper,
+        contentColor = PopPosterInk,
+        cornerRadius = 16.dp,
+        shadowOffset = 3.dp,
+        sticker = com.example.R.drawable.pop_sticker_auto_rickshaw,
+        stickerSize = 56.dp,
+        modifier = Modifier.fillMaxWidth().testTag("home_level_card")
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                PosterStampBadge(
+                    text = "LEVEL $level",
+                    containerColor = PopPosterButter,
+                    contentColor = PopPosterInk
+                )
+                Text(
+                    text = title,
+                    fontFamily = BalooFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                    color = PopPosterInk
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { into / 100f },
+                modifier = Modifier.fillMaxWidth().height(8.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = PopPosterCyan,
+                strokeCap = StrokeCap.Round
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "${100 - into} XP to level ${level + 1}. Keep the streak alive!",
+                style = MaterialTheme.typography.labelMedium,
+                color = PopPosterInk
+            )
+        }
+    }
+}
+
+private data class Badge(val label: String, val unlocked: Boolean, val hint: String)
+
+/** Badges derived from existing progress; a locked badge shows what unlocks it. */
+@Composable
+private fun BadgeRow(lessonsDone: Int, totalLessons: Int, streakDays: Int, xp: Int) {
+    val badges = listOf(
+        Badge("First Steps", lessonsDone >= 1, "Finish 1 lesson"),
+        Badge("On Fire", streakDays >= 3, "3-day streak"),
+        Badge("XP Hunter", xp >= 300, "Earn 300 XP"),
+        Badge("Chapter Champ", totalLessons > 0 && lessonsDone >= totalLessons, "Finish every lesson")
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .testTag("home_badges"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        badges.forEach { badge ->
+            PosterStampBadge(
+                text = if (badge.unlocked) badge.label else "Locked: ${badge.hint}",
+                containerColor = if (badge.unlocked) PopPosterButter else PopPosterPaper,
+                contentColor = if (badge.unlocked) PopPosterInk else PopPosterInk.copy(alpha = 0.55f)
+            )
+        }
+    }
+}
+
+private val KarnatakaStickers = listOf(
+    "Coconut trees" to com.example.R.drawable.pop_sticker_coconut_trees,
+    "Elephant" to com.example.R.drawable.pop_sticker_elephant,
+    "Gol Gumbaz" to com.example.R.drawable.pop_sticker_gol_gumbaz,
+    "Hampi boulders" to com.example.R.drawable.pop_sticker_hampi_boulders,
+    "Hampi stone chariot" to com.example.R.drawable.pop_sticker_hampi_stone_chariot,
+    "Hill fort" to com.example.R.drawable.pop_sticker_hill_fort,
+    "Jog Falls" to com.example.R.drawable.pop_sticker_jog_falls,
+    "Lotus pond" to com.example.R.drawable.pop_sticker_lotus_pond,
+    "Mysore Palace" to com.example.R.drawable.pop_sticker_mysore_palace,
+    "Nandi" to com.example.R.drawable.pop_sticker_nandi,
+    "River" to com.example.R.drawable.pop_sticker_river,
+    "Shesha cobra" to com.example.R.drawable.pop_sticker_shesha_cobra,
+    "Stone mandapa" to com.example.R.drawable.pop_sticker_stone_mandapa,
+    "Yana rocks" to com.example.R.drawable.pop_sticker_yana_rocks
+)
+
+/** Sideways strip of Karnataka stickers (decorative; each has a name for screen readers). */
+@Composable
+private fun KarnatakaStickerStrip() {
+    PosterCard(
+        containerColor = PopPosterPaper,
+        contentColor = PopPosterInk,
+        cornerRadius = 20.dp,
+        shadowOffset = 4.dp,
+        modifier = Modifier.fillMaxWidth().testTag("home_karnataka_strip")
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Text(
+                text = "EXPLORE KARNATAKA",
+                fontFamily = BalooFamily,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = PopPosterInk
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(count = KarnatakaStickers.size) { index ->
+                    val (name, res) = KarnatakaStickers[index]
+                    Image(
+                        painter = painterResource(res),
+                        contentDescription = name,
+                        modifier = Modifier.size(72.dp)
+                    )
+                }
+            }
+        }
     }
 }

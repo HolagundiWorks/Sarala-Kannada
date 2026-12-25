@@ -66,79 +66,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.AnekKannadaFamily
-import com.example.ui.theme.BricolageGrotesqueFamily
+import com.example.ui.theme.NotoSansKannadaFamily
+import com.example.ui.theme.BalooFamily
 import com.example.ui.theme.PopPosterButter
 import com.example.ui.theme.PopPosterCyan
 import com.example.ui.theme.PopPosterInk
 import com.example.ui.theme.PopPosterMint
 import com.example.ui.theme.PopPosterPaper
-import com.example.ui.theme.SpaceGroteskFamily
+import com.example.ui.theme.NunitoSansFamily
 import java.util.Locale
-
-/**
- * Neo-Pop Poster Card with crisp ink border and solid offset drop shadow.
- * When clickable, physically depresses toward the drop shadow on press.
- */
-@Composable
-fun PosterCard(
-    modifier: Modifier = Modifier,
-    containerColor: Color = PopPosterPaper,
-    contentColor: Color = PopPosterInk,
-    shadowColor: Color = PopPosterInk,
-    borderColor: Color = PopPosterInk,
-    cornerRadius: Dp = 20.dp,
-    shadowOffset: Dp = 4.dp,
-    borderWidth: Dp = 2.dp,
-    onClick: (() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val shape: Shape = RoundedCornerShape(cornerRadius)
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val pressOffset by animateDpAsState(
-        targetValue = if (onClick != null && isPressed) (shadowOffset * 0.65f) else 0.dp,
-        animationSpec = spring(stiffness = Spring.StiffnessHigh),
-        label = "poster_card_press"
-    )
-
-    Box(
-        modifier = modifier.padding(end = shadowOffset, bottom = shadowOffset)
-    ) {
-        // Hard offset poster drop shadow layer
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .offset(x = shadowOffset, y = shadowOffset)
-                .clip(shape)
-                .background(shadowColor)
-        )
-
-        // Foreground poster surface
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .offset(x = pressOffset, y = pressOffset)
-                .then(
-                    if (onClick != null) {
-                        Modifier.clickable(
-                            interactionSource = interactionSource,
-                            indication = androidx.compose.material3.ripple(),
-                            onClick = onClick
-                        )
-                    } else {
-                        Modifier
-                    }
-                ),
-            shape = shape,
-            color = containerColor,
-            contentColor = contentColor,
-            border = BorderStroke(borderWidth, borderColor)
-        ) {
-            Column(content = content)
-        }
-    }
-}
 
 /**
  * Bold Pop-Poster Stamp / Sticker Pill.
@@ -160,7 +96,7 @@ fun PosterStampBadge(
     ) {
         Text(
             text = text,
-            fontFamily = SpaceGroteskFamily,
+            fontFamily = NunitoSansFamily,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.6.sp,
@@ -194,7 +130,7 @@ fun KannadaWithSubscript(
     ) {
         Text(
             text = kannadaText,
-            fontFamily = AnekKannadaFamily,
+            fontFamily = NotoSansKannadaFamily,
             fontSize = kannadaFontSize,
             lineHeight = kannadaLineHeight,
             fontWeight = FontWeight.Bold,
@@ -285,168 +221,3 @@ fun AudioSpeakButton(
         }
     }
 }
-
-/**
- * Benne Pop-Poster Top App Bar with bold Bricolage display wordmark,
- * Kannada+transliteration pill, compact ink-bordered status pills, and settings trigger.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SaralaTopAppBar(
-    streakDays: Int,
-    xpPoints: Int,
-    playbackSpeed: Float,
-    onToggleSpeed: () -> Unit,
-    onOpenSystemConsole: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        TopAppBar(
-            modifier = Modifier.fillMaxWidth(),
-            windowInsets = WindowInsets.statusBars,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-                titleContentColor = PopPosterInk
-            ),
-            title = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Benne",
-                        fontFamily = BricolageGrotesqueFamily,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.5).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = PopPosterInk
-                    )
-                    Surface(
-                        shape = CircleShape,
-                        color = PopPosterButter,
-                        contentColor = PopPosterInk,
-                        border = BorderStroke(1.5.dp, PopPosterInk)
-                    ) {
-                        Text(
-                            text = "ಬೆಣ್ಣೆ",
-                            fontFamily = AnekKannadaFamily,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-            },
-            actions = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(end = 8.dp)
-                ) {
-                    // Streak Pop Pill
-                    Surface(
-                        shape = CircleShape,
-                        color = PopPosterMint,
-                        contentColor = PopPosterInk,
-                        border = BorderStroke(1.5.dp, PopPosterInk)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.LocalFireDepartment,
-                                contentDescription = "Streak",
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = "${streakDays}d",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    // XP Pop Pill
-                    Surface(
-                        shape = CircleShape,
-                        color = PopPosterCyan,
-                        contentColor = PopPosterInk,
-                        border = BorderStroke(1.5.dp, PopPosterInk)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Stars,
-                                contentDescription = "Experience Points",
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = "$xpPoints",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    // Audio Speed Toggle Pill (48dp interactive target)
-                    Surface(
-                        onClick = onToggleSpeed,
-                        shape = CircleShape,
-                        color = PopPosterButter,
-                        contentColor = PopPosterInk,
-                        border = BorderStroke(1.5.dp, PopPosterInk),
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .testTag("audio_speed_chip")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Speed,
-                                contentDescription = "Audio playback speed",
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Spacer(modifier = Modifier.width(2.dp))
-                            Text(
-                                text = String.format(Locale.US, "%.2fx", playbackSpeed),
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    // Settings Pop Icon Button
-                    Box(
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(PopPosterPaper)
-                            .border(1.5.dp, PopPosterInk, CircleShape)
-                            .clickable(onClick = onOpenSystemConsole)
-                            .testTag("system_settings_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Settings, Notifications, Privacy & Legal",
-                            tint = PopPosterInk,
-                            modifier = Modifier.size(19.dp)
-                        )
-                    }
-                }
-            }
-        )
-        HorizontalDivider(thickness = 2.dp, color = PopPosterInk)
-    }
-}
-

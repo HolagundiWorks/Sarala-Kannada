@@ -70,14 +70,19 @@ import com.example.ui.components.KannadaWithSubscript
 import com.example.ui.components.PopActionButton
 import com.example.ui.components.PosterCard
 import com.example.ui.components.PosterStampBadge
-import com.example.ui.theme.AnekKannadaFamily
-import com.example.ui.theme.BricolageGrotesqueFamily
+import com.example.ui.theme.NotoSansKannadaFamily
+import com.example.ui.theme.BalooFamily
 import com.example.ui.theme.PopPosterButter
 import com.example.ui.theme.PopPosterCyan
 import com.example.ui.theme.PopPosterInk
 import com.example.ui.theme.PopPosterMint
 import com.example.ui.theme.PopPosterPaper
 import com.example.ui.theme.PopPosterPink
+import com.example.ui.LocalFloatingNavInset
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.example.R
+import com.example.ui.LocalFloatingHeaderInset
 
 enum class PracticeMode {
     FLASHCARDS,
@@ -97,6 +102,7 @@ fun QuizScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .padding(top = LocalFloatingHeaderInset.current)
     ) {
         // Pop Poster Segmented Mode Switcher
         Box(
@@ -183,7 +189,7 @@ fun FlashcardStudioView(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Pop Deck Summary Poster Card
@@ -201,7 +207,7 @@ fun FlashcardStudioView(
                 ) {
                     Text(
                         text = "Card ${safeIndex + 1} of ${activeDeck.size}",
-                        fontFamily = BricolageGrotesqueFamily,
+                        fontFamily = BalooFamily,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = PopPosterInk
@@ -416,6 +422,7 @@ fun FlashcardStudioView(
         }
 
         Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(LocalFloatingNavInset.current))
     }
 }
 
@@ -454,7 +461,7 @@ fun EvaluationQuizView(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Quiz Progress Poster Card
@@ -472,7 +479,7 @@ fun EvaluationQuizView(
                 ) {
                     Text(
                         text = "Question ${currentIndex + 1} of ${questions.size}",
-                        fontFamily = BricolageGrotesqueFamily,
+                        fontFamily = BalooFamily,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = PopPosterInk
@@ -523,7 +530,7 @@ fun EvaluationQuizView(
             ) {
                 Text(
                     text = currentQuestion.prompt,
-                    fontFamily = BricolageGrotesqueFamily,
+                    fontFamily = BalooFamily,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = PopPosterInk,
@@ -544,7 +551,7 @@ fun EvaluationQuizView(
                         ) {
                             Text(
                                 text = currentQuestion.kannadaText,
-                                fontFamily = AnekKannadaFamily,
+                                fontFamily = NotoSansKannadaFamily,
                                 fontSize = 34.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
@@ -594,6 +601,7 @@ fun EvaluationQuizView(
             PosterCard(
                 containerColor = containerColor,
                 cornerRadius = 16.dp,
+                plain = true,
                 shadowOffset = if (isSelected) 2.dp else 3.5.dp,
                 onClick = if (!hasAnswered) ({ selectedOptionIndex = index }) else null,
                 modifier = Modifier
@@ -731,6 +739,7 @@ fun EvaluationQuizView(
                 .fillMaxWidth()
                 .testTag("quiz_action_button")
         )
+        Spacer(modifier = Modifier.height(LocalFloatingNavInset.current))
     }
 }
 
@@ -741,11 +750,21 @@ private fun PopQuizResultsView(
     onRestart: () -> Unit
 ) {
     val percentage = (score.toFloat() / total * 100).toInt()
+    // Playful result by score band: mascot pose, title and Kannada line
+    val (poseRes, headline, kannadaLine, translit) = when {
+        percentage >= 80 -> listOf(R.drawable.benne_pose_success, "Kannada superstar!", "ಅದ್ಭುತ!", "Adbhuta!")
+        percentage >= 50 -> listOf(R.drawable.benne_pose_reward, "Nicely done!", "ಚೆನ್ನಾಗಿದೆ!", "Chennaagide!")
+        else -> listOf(R.drawable.benne_pose_thinking, "Keep going!", "ಮುಂದುವರಿಸಿ!", "Munduvarisi!")
+    }.let { Quad(it[0] as Int, it[1] as String, it[2] as String, it[3] as String) }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+    ) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -754,6 +773,9 @@ private fun PopQuizResultsView(
             containerColor = PopPosterButter,
             cornerRadius = 28.dp,
             shadowOffset = 6.dp,
+            sticker = com.example.R.drawable.pop_burst_red,
+            stickerSize = 64.dp,
+            stickerAlignment = Alignment.TopStart,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -773,14 +795,14 @@ private fun PopQuizResultsView(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.EmojiEvents,
-                            contentDescription = "Score",
-                            modifier = Modifier.size(28.dp)
+                        Image(
+                            painter = painterResource(poseRes),
+                            contentDescription = "Benne mascot",
+                            modifier = Modifier.size(44.dp)
                         )
                         Text(
                             text = "$percentage%",
-                            fontFamily = BricolageGrotesqueFamily,
+                            fontFamily = BalooFamily,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -790,8 +812,8 @@ private fun PopQuizResultsView(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Congratulations!",
-                    fontFamily = BricolageGrotesqueFamily,
+                    text = headline,
+                    fontFamily = BalooFamily,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = PopPosterInk
@@ -800,8 +822,8 @@ private fun PopQuizResultsView(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 KannadaWithSubscript(
-                    kannadaText = "ಅಭಿನಂದನೆಗಳು!",
-                    transliteration = "Abhinandanegalu!",
+                    kannadaText = kannadaLine,
+                    transliteration = translit,
                     kannadaFontSize = 18.sp,
                     kannadaLineHeight = 24.sp,
                     kannadaColor = PopPosterInk,
@@ -836,9 +858,19 @@ private fun PopQuizResultsView(
             icon = Icons.Default.Refresh,
             onClick = onRestart,
             modifier = Modifier
-                .fillMaxWidth(0.75f)
+                .fillMaxWidth(0.6f)
                 .testTag("quiz_restart_button")
         )
+    }
+    // Benne logo: bottom-right on the celebration screen only (16dp margin, ~20% width)
+    Image(
+        painter = painterResource(R.drawable.benne_logo_longshadow),
+        contentDescription = "Benne logo",
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp + LocalFloatingNavInset.current)
+            .fillMaxWidth(0.15f)
+    )
     }
 }
 
@@ -851,3 +883,5 @@ private fun splitKannadaOption(optionText: String): Pair<String, String>? {
     val translit = optionText.substring(openIdx + 2, optionText.length - 1)
     return prefix to translit
 }
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

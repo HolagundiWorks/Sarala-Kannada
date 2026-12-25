@@ -50,13 +50,15 @@ import com.example.ui.components.AudioSpeakButton
 import com.example.ui.components.KannadaWithSubscript
 import com.example.ui.components.PosterCard
 import com.example.ui.components.PosterStampBadge
-import com.example.ui.theme.BricolageGrotesqueFamily
+import com.example.ui.theme.BalooFamily
 import com.example.ui.theme.PopPosterButter
 import com.example.ui.theme.PopPosterCyan
 import com.example.ui.theme.PopPosterInk
 import com.example.ui.theme.PopPosterMint
 import com.example.ui.theme.PopPosterPaper
 import com.example.ui.theme.PopPosterPink
+import com.example.ui.LocalFloatingNavInset
+import com.example.ui.LocalFloatingHeaderInset
 
 @Composable
 fun ConversationScreen(
@@ -76,7 +78,7 @@ fun ConversationScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 14.dp + LocalFloatingHeaderInset.current, end = 16.dp, bottom = 14.dp + LocalFloatingNavInset.current),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Pop Poster Scenario Header Card
@@ -85,6 +87,8 @@ fun ConversationScreen(
                 containerColor = PopPosterPink,
                 cornerRadius = 24.dp,
                 shadowOffset = 5.dp,
+                sticker = com.example.R.drawable.pop_landmark_vidhana,
+                stickerSize = 84.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -127,7 +131,7 @@ fun ConversationScreen(
 
                     Text(
                         text = activeDialogue.titleEnglish,
-                        fontFamily = BricolageGrotesqueFamily,
+                        fontFamily = BalooFamily,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = PopPosterInk

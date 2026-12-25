@@ -44,12 +44,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.VocabularyFlashcard
-import com.example.ui.theme.BricolageGrotesqueFamily
+import com.example.ui.theme.BalooFamily
 import com.example.ui.theme.PopPosterButter
 import com.example.ui.theme.PopPosterCyan
 import com.example.ui.theme.PopPosterInk
 import com.example.ui.theme.PopPosterMint
 import com.example.ui.theme.PopPosterPaper
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
 
 /**
  * Benne Pop-Poster Interactive 3D Flashcard with hard drop shadow,
@@ -88,21 +91,24 @@ fun InteractiveVocabularyFlashcard(
                 .background(PopPosterInk)
         )
 
+        // Kit card skin: yellow for an unmastered front, cream otherwise
+        val skinColor = when {
+            rotation <= 90f && !isMastered -> PopPosterButter
+            else -> PopPosterPaper
+        }
+        val skin = ImageBitmap.imageResource(cardSkinFor(skinColor))
+
         ElevatedCard(
             onClick = onFlip,
             shape = shape,
             colors = CardDefaults.elevatedCardColors(
-                containerColor = when {
-                    rotation <= 90f && isMastered -> PopPosterMint
-                    rotation <= 90f -> PopPosterButter
-                    isMastered -> PopPosterMint
-                    else -> PopPosterPaper
-                }
+                containerColor = Color.Transparent
             ),
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(366.dp)
+                .drawBehind { drawNineSlice(skin, 16.dp.toPx()) }
                 .graphicsLayer {
                     rotationY = rotation
                     cameraDistance = 14f * density
@@ -311,7 +317,7 @@ private fun FlashcardBackFace(
         ) {
             Text(
                 text = flashcard.englishMeaning,
-                fontFamily = BricolageGrotesqueFamily,
+                fontFamily = BalooFamily,
                 fontSize = 28.sp,
                 lineHeight = 33.sp,
                 fontWeight = FontWeight.ExtraBold,

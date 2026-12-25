@@ -56,8 +56,8 @@ import com.example.ui.components.AudioSpeakButton
 import com.example.ui.components.KannadaWithSubscript
 import com.example.ui.components.PosterCard
 import com.example.ui.components.PosterStampBadge
-import com.example.ui.theme.AnekKannadaFamily
-import com.example.ui.theme.BricolageGrotesqueFamily
+import com.example.ui.theme.NotoSansKannadaFamily
+import com.example.ui.theme.BalooFamily
 import com.example.ui.theme.PopPosterButter
 import com.example.ui.theme.PopPosterCyan
 import com.example.ui.theme.PopPosterInk
@@ -65,6 +65,8 @@ import com.example.ui.theme.PopPosterLavender
 import com.example.ui.theme.PopPosterMint
 import com.example.ui.theme.PopPosterPaper
 import com.example.ui.theme.PopPosterPeach
+import com.example.ui.LocalFloatingNavInset
+import com.example.ui.LocalFloatingHeaderInset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,7 +98,7 @@ fun AlphabetScreen(
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 94.dp),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp + LocalFloatingHeaderInset.current, end = 16.dp, bottom = 16.dp + LocalFloatingNavInset.current),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
@@ -134,7 +136,7 @@ fun AlphabetScreen(
 
                     Text(
                         text = "Kannada Alphabet",
-                        fontFamily = BricolageGrotesqueFamily,
+                        fontFamily = BalooFamily,
                         fontSize = 26.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = PopPosterInk
@@ -226,7 +228,7 @@ fun AlphabetScreen(
                     ) {
                         Text(
                             text = item.char,
-                            fontFamily = AnekKannadaFamily,
+                            fontFamily = NotoSansKannadaFamily,
                             fontSize = 34.sp,
                             fontWeight = FontWeight.Bold,
                             color = PopPosterInk,
@@ -315,7 +317,7 @@ fun AlphabetScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = letter.char,
-                            fontFamily = AnekKannadaFamily,
+                            fontFamily = NotoSansKannadaFamily,
                             fontSize = 54.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -326,7 +328,7 @@ fun AlphabetScreen(
 
                 Text(
                     text = "Pronounced \"${letter.englishTransliteration}\"",
-                    fontFamily = BricolageGrotesqueFamily,
+                    fontFamily = BalooFamily,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = PopPosterInk
